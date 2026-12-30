@@ -1,0 +1,7 @@
+.venv/
+outputs/
+__pycache__/
+*.pyc
+data/standards_kb.jsonl
+data/train.jsonl
+data/curated_scenarios.jsonl
