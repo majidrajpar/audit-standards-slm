@@ -1,12 +1,12 @@
 """Parse the 2024 IIA Global Internal Audit Standards PDF into a structured KB and expanded SFT dataset."""
 
+import argparse
 import json
 import re
 from pathlib import Path
 
 import pymupdf
 
-PDF_PATH = Path(r"C:\Users\sorat\Downloads\globalinternalauditstandards_2024january9_editable.pdf")
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 
@@ -162,8 +162,20 @@ def build_training_examples(standards: list[dict], existing_train_path: Path) ->
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Extract 2024 Global Internal Audit Standards PDF into KB and SFT data")
+    parser.add_argument(
+        "--pdf",
+        required=True,
+        help="Path to your local copy of globalinternalauditstandards_2024january9_editable.pdf",
+    )
+    args = parser.parse_args()
+
+    pdf_path = Path(args.pdf).expanduser().resolve()
+    if not pdf_path.exists():
+        raise FileNotFoundError(f"Standards PDF not found: {pdf_path}")
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    standards = extract_standards(PDF_PATH)
+    standards = extract_standards(pdf_path)
     kb_path = DATA_DIR / "standards_kb.jsonl"
     with kb_path.open("w", encoding="utf-8") as f:
         for s in standards:
